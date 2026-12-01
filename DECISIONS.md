@@ -1,0 +1,129 @@
+# Decision log (CSC61304 individual assignment)
+
+Append new entries at the bottom; don't rewrite old ones. If a decision changes, add a new entry
+that supersedes the old one. Status: **Confirmed** (you agreed), **Provisional** (proposed, defaults
+in place, needs your OK), **Planned** (not implemented yet).
+
+Last updated: 2026-12-01
+
+---
+
+## D-001 Dataset: OpenPowerlifting (Confirmed)
+- **Chosen:** OpenPowerlifting bulk CSV, snapshot 2026-11-28 (see `DATA_SOURCE.md`).
+- **Why:** real, public domain, 4.08M rows x 42 columns, so far above the brief's minimums (10k records,
+  10 predictors). Genuinely messy (36% of Age blank, `Tested` blank means "not tested", mixed `Place` codes,
+  4,247 exact duplicate rows). Real named people, so Part G has real material. You find it interesting.
+- **Alternatives considered:** Olympic athletes 1896-2016 (271k x 15, borderline on predictor count),
+  European Soccer DB (~25k matches, relational, heavy joins), NBA shot logs (~128k, fairly tidy),
+  Lichess games (20k x 16, borderline on predictors, probably clean), UCI Dota 2 (115 sparse hero columns,
+  too clean), LoL churn on Mendeley (~295k, not checked in depth). Dropped: RecGym (50 sessions of sensor
+  streams), Gym Members and Fitbit (under 10k rows), Kaggle 1M "Fitness Tracker" (synthetic).
+  These came from web searches and were not downloaded or verified.
+- **Checks:** you confirmed the dataset wasn't used in the module.
+- **Open:** ask the lecturer whether subsampling a large dataset is acceptable (see D-006).
+
+## D-002 Pin the snapshot (Confirmed)
+- `openpowerlifting-latest.zip` changes over time, so the report cites the snapshot date 2026-11-28 and the
+  zip SHA-256 recorded in `DATA_SOURCE.md`. Raw files in `data_raw/` are never edited.
+
+## D-003 Target: does the lifter make their third deadlift? (Provisional)
+- **Target:** `Deadlift3Kg` sign. Negative = failed attempt, positive = made. Binary classification.
+- **Why:** close to balanced (about 40% fail), so it works with the brief's imbalance analysis without being
+  degenerate. The coaching-assistant use case is easy to explain for stakeholders and the architecture (users,
+  feedback loop = did the lift succeed). Safety angle for G3: a model that nudges lifters towards heavier
+  attempts could contribute to injury, so a coach stays in charge.
+- **Alternatives considered:** DQ / bomb-out target (more imbalance, about 6% DQ, but fewer usable features
+  at decision time); talent identification for federations (richer ethics, but a harder target definition).
+- **Why not the baseline as headline:** "always predict made" scores about 60% accuracy, so accuracy alone
+  is a weak metric. This supports the D2/D4 argument about not choosing a model on accuracy alone.
+- **Caveat:** attempt-level data exists on only about 43% of full-power rows.
+
+## D-004 Keep only full-power rows with all three deadlift attempts (Provisional)
+- Filter: `Event == "SBD"`, `Deadlift1Kg`, `Deadlift2Kg`, `Deadlift3Kg` all present.
+- **Why:** squat and bench come before deadlift in a full-power meet, so those results are legitimately
+  known when the third deadlift is chosen. Other events don't have the same sequence.
+- **Evidence:** 1,250,050 such rows across all years. No `Deadlift3Kg` value was 0 (checked).
+
+## D-005 Restrict to 2015 onwards (Provisional)
+- **Why:** third-attempt failure rate by decade was 1960s 71%, 70s 75%, 80s 65%, 90s 58%, 2000s 52%, but
+  2010s 40% and 2020s 39%. Old meets look different, possibly because of rules, equipment or recording
+  differences (I did not verify the cause). 2015 gives a recent, stable window with enough rows.
+- **Result:** 1,078,914 rows from 2015 to 2026.
+- **Open:** 2010 would also be defensible. Say if you prefer it.
+
+## D-006 Random sample of 150,000 rows, seed 42 (Provisional)
+- **Why:** the full file is 834 MB. 150k rows is about 15x the minimum, runs quickly for notebook iteration and
+  model tuning, and is large enough for stable estimates. Documented as a deliberate, justified decision.
+- **Result:** 150,000 rows x 35 columns. Fail share in the sample 39.08%, close to the population.
+- **Open:** lecturer confirmation that subsampling is fine. The size is easy to change in the script.
+
+## D-007 No cleaning in the build script (Confirmed approach)
+- `scripts/01_build_working_sample.py` filters and samples only. Missing values, duplicates, inconsistent
+  categories and outliers stay in `data_work/working_sample.csv`.
+- **Why:** B2 (quality assessment) and B3 (preparation) are marked on the evidence in the notebook, so the
+  messiness has to be visible there.
+
+## D-008 Leakage columns kept in the sample, dropped in the notebook (Planned)
+- `Best3DeadliftKg`, `TotalKg`, `Place`, `Dots`, `Wilks`, `Glossbrenner`, `Goodlift` are all computed from
+  the outcome. Using them would leak the label.
+- **Why keep them for now:** the notebook can show them being identified and dropped, with the reasoning,
+  which is B3 feature selection evidence.
+- **Encoding trap:** the sign of `Deadlift3Kg` is the target. Split it into outcome (target) and absolute weight
+  (a legitimate feature, since the weight is declared before the attempt) before anything else.
+- Fourth attempts were excluded from the sample (99% empty and they don't count to the total).
+
+## D-009 Pseudonymise lifters (Confirmed approach)
+- `Name` is replaced by a random integer `lifter_id` at extraction. Kept only so train/test splits can keep
+  each lifter on one side. The mapping is not saved.
+- **Why:** names are public but personal data, and no model needs them. Use in G2 as an example of data
+  minimisation. This is pseudonymisation, not anonymisation: with the raw file, other columns could still
+  allow re-identification.
+
+## D-010 Split strategy (Planned)
+- Time split: train up to 2024, test on 2025 to 2026. Also keep lifters disjoint between train and test.
+- **Why:** a lifter appears about 2.9 times on average (up to 121), so a random row split can let the model
+  memorise people. The time split also gives real evidence for Scenario 2 (degradation over time).
+- Within training, use grouped cross-validation by `lifter_id`.
+
+## D-011 Evaluation (Planned)
+- ROC-AUC, precision, recall, F1, confusion matrix, calibration. Report against the 60% majority baseline.
+- **Why:** accuracy is weak here (see D-003), and calibration matters because a coach would read
+  probabilities.
+
+## D-012 Models (Planned)
+- Model 1: logistic regression (explainable baseline). Model 2: gradient boosting or random forest.
+- **Why:** they differ in interpretability, cost and flexibility, which feeds D3/D4 and Scenario 3.
+- Expect modest scores. Judges' decisions and fatigue are not recorded, which caps what any model can do.
+  This is an expectation, not a measured result.
+
+## D-013 Tooling and code conventions (Confirmed)
+- Python from `ml-code/.venv`: pandas 3.0.6, scikit-learn 1.9.1, matplotlib 3.11.2, ipykernel. No seaborn
+  there, so plots use matplotlib only (as in `week4_*.py`). That venv was used read-only, nothing installed.
+- Conventions copied from the practicals: imports at top, `#` section comments, `random_state=42`,
+  `train_test_split` with `stratify` where it applies, `get_dummies`, `StandardScaler`, the four metrics,
+  `Path(__file__)` for file paths, plots saved with `plt.savefig`.
+- Still to do: add a `requirements.txt` for the submission.
+
+---
+
+## Evidence log (numbers I've actually computed)
+| Fact | Value | Source script |
+|---|---|---|
+| Raw rows / columns | 4,079,444 / 42 | `scripts/profile_opl.py` |
+| Exact duplicate rows (raw) | 4,247 | `scripts/profile_opl.py` |
+| Full-power rows with D3 present | 1,252,300 (about 43% of SBD) | `scripts/profile_opl.py` |
+| Full-power rows with D1, D2, D3 | 1,250,050 | `scripts/profile_d3.py` |
+| Third deadlift failed (all years) | 40.5% (506,129 of 1,252,300) | `scripts/profile_opl.py` |
+| Fail rate after failed vs made D2 | 63.6% vs 37.2% | `scripts/profile_d3.py` |
+| Fail rate M / F / Mx | 43.1% / 35.0% / 24.7% (Mx n=158) | `scripts/profile_d3.py` |
+| Fail rate Raw vs Single-ply | 37.9% vs 50.9% | `scripts/profile_d3.py` |
+| Rows after filter (SBD, 3 attempts, 2015+) | 1,078,914 | `scripts/01_build_working_sample.py` |
+| Distinct lifters in filtered data | 381,002 | `scripts/01_build_working_sample.py` |
+| Working sample | 150,000 x 35, fail share 39.08% | `scripts/01_build_working_sample.py` |
+
+All of these are single-pass descriptive figures, not model results.
+
+## Open questions
+1. Lecturer: is subsampling a large public dataset acceptable? (D-006)
+2. Confirm the target (D-003), the 2015 cut-off (D-005) and the sample size (D-006).
+3. Does the module have a minimum or expected number of models or evaluation methods beyond the brief?
