@@ -184,6 +184,25 @@ Last updated: 2026-12-15
   `_archive/working_sample_2015plus_981k_precuts_1078914rows.csv` (note: that name says 981k but it holds the
   pre-cut 1,078,914 rows).
 
+## D-021 Tuning plan (Provisional, 2026-12-15)
+- **Data:** tune on the full training part (about 81k rows, D-020), no row slice.
+- **Logistic regression:** small `GridSearchCV` over `C` (about 0.01, 0.1, 1, 10), scaled features.
+- **Random forest:** `RandomizedSearchCV`, 20 draws over `max_depth` (about 6, 10, 15, 20, none),
+  `min_samples_leaf` (about 1, 5, 20, 50) and `max_features` (`sqrt`, 0.3, 0.5). `n_estimators` fixed at about 200,
+  `random_state=42`, `n_jobs=-1`. No `class_weight` (40% fail is mild imbalance).
+- **CV:** 5-fold `StratifiedGroupKFold`, group = `lifter_id`. Preprocessing (scaler, Country top 20 + Other)
+  inside a `Pipeline` so it is fitted per fold.
+- **Selection metric:** ROC-AUC (D-011), threshold 0.5 by default. If a threshold is chosen instead, it comes from
+  CV predictions, never from the test set. Precision, recall, F1, confusion matrix and calibration are checked on
+  the final model.
+- **Evidence for D1:** keep the CV results table and the train vs validation AUC gap for the chosen settings.
+  Refit on all training data, evaluate once on the test set.
+- **If slow:** drop to 3 folds or 10 draws. Timings not measured yet. The "runs poorly" threshold (D-017) stays
+  open on purpose.
+- **Note:** you said ROC-AUC was not covered in the module, so how it is explained in the report is still to be
+  decided. It remains the tuning metric. The metrics from the practicals (accuracy, precision, recall, F1, see
+  D-013) are still reported alongside it, and either could replace it for selection if you prefer.
+
 ---
 
 ## Evidence log (numbers I've actually computed)
