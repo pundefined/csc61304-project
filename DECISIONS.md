@@ -286,6 +286,24 @@ Last updated: 2026-12-15
 - **Note:** the saved outputs in the notebook and `runs/20261215_202245` were produced with Month. A rerun is planned
   (see D-026), so the report's numbers should come from that run.
 
+## D-028 Outliers: remove implausible rows; fences by sex; leave Best3 alone (Provisional, 2026-12-15)
+- **Removed (notebook B3):** rows with `Age` under 10, `BodyweightKg` under 30, or any attempt weight under 20 kg.
+  172 rows (0.17%): 122 by age, 35 by bodyweight, 106 by attempt weight (overlapping, 63 of the 122 young rows are
+  also caught by weight or bodyweight). Their made share was 0.78 against 0.60 overall. The bench under 20 kg group
+  is the largest and most debatable (105 rows, could be children's or beginner lifts), so adjust the rule if you
+  disagree. Rows after all cuts: 100,804 (replaces 100,976). About 80.6k train and 20.2k test.
+- **Kept:** the high-end extremes (heavy, strong and older lifters), which look valid and carry signal. Made share in
+  rows flagged by the pooled IQR rule: older lifters 0.70, the heaviest attempts 0.18 to 0.21 (deadlifts), against
+  0.60 overall. Max values (545 kg squat, 512.5 kg deadlift, 267 kg bodyweight) are plausible for elite lifters,
+  though individual rows are not verified.
+- **Fences by sex:** B2 now reports IQR counts within M and F (Mx too few rows). Pooled fences hid the men's low
+  tail and the different spread for women. Boxplots by sex are saved as `b2_outlier_boxplots_by_sex.png`.
+- **Not touched:** negative `Best3SquatKg` and `Best3BenchKg` (20 and 50 rows before the cuts). The OPL README says:
+  "Rarely may be negative: that is used by some federations to report the lowest weight the lifter attempted and
+  failed." So it is documented behaviour, not an error. Left as is.
+- **Not applied:** capping extreme values for logistic regression (winsorising). The models already perform alike,
+  so you may only mention it as an option in the report.
+
 ---
 
 ## Evidence log (numbers I've actually computed)

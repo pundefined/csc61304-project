@@ -11,6 +11,8 @@ generic answers get limited marks).
 - **B2 Quality (5):** missing values, duplicates, outliers, class imbalance, and what each means for modelling.
 - **B3 Preparation (5):** cleaning, encoding, feature engineering, feature selection, each justified
   (D-007, D-008, D-018, D-019). Before/after row counts.
+  Outliers: kept valid extremes, removed implausible rows (D-028). Consider mentioning capping extreme values for
+  logistic regression as an option you did not need. Negative `Best3` values are documented OPL behaviour (README).
 
 ## Part C: EDA (15)
 - **C1 Descriptive statistics (2).** **C2 Visuals (6):** histograms, boxplots, correlation heatmap, class
