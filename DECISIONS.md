@@ -203,6 +203,20 @@ Last updated: 2026-12-15
   decided. It remains the tuning metric. The metrics from the practicals (accuracy, precision, recall, F1, see
   D-013) are still reported alongside it, and either could replace it for selection if you prefer.
 
+## D-022 Remaining columns: drop AgeClass, WeightClassKg, Sanctioned; keep Date as Month (Provisional, 2026-12-15)
+- **Dropped:** `AgeClass` (coarser copy of `Age`, in range on every row, correlation 0.99 with its midpoint),
+  `WeightClassKg` (bodyweight rounded into federation-specific class caps, 74 levels, bodyweight fits its class on
+  every row) and `Sanctioned` (868 "No" rows out of 101,443, too rare to learn from).
+- **Date:** replaced by `Month` (1 to 11), treated as a category in the pipeline. The raw date is dropped because it
+  can act as a meet fingerprint (180 distinct dates, 2,357 distinct meets), which does not generalise.
+- **Evidence behind trying Month:** fail rate by month ran from 36.6% (Jan) to 42.5% (Sep). Fail rate also varies
+  more across meets with at least 50 rows than chance would give (sd about 0.105 vs about 0.055 expected). That is a
+  meet effect, which Month only partly captures. Descriptive figures, not model results.
+- **Caveats:** 2026 is a partial year (to 22 Nov) so December is never seen. January, July and August have fewer rows.
+  One year of data cannot separate a seasonal effect from a one-off. If Month adds nothing in the models, drop it.
+- **Feature set now:** 26 predictors (21 numeric, 5 categorical: Sex, Equipment, Country, Tested, Month). The
+  notebook's feature list is updated.
+
 ---
 
 ## Evidence log (numbers I've actually computed)
