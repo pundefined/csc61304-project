@@ -231,6 +231,19 @@ Last updated: 2026-12-15
 - **Multi-ply:** kept (412 rows before the duplicate drop). It is thin, so its logistic coefficient will be noisy,
   and about 80 rows land in each grouped CV fold.
 
+## D-024 Drop Multi-ply; per-run output folder (Provisional, 2026-12-15)
+- **Multi-ply:** dropped with `Straps` and `Unlimited` in the notebook's B3 step. Supersedes the "keep" in D-023.
+  Equipment is now Raw, Wraps and Single-ply. Rows: 110,977 to 110,921 (duplicates) to 101,591 (Age) to 100,976
+  (equipment). About 80.8k train and 20.2k test rows. Replaces the 101,388 figure in D-023.
+- **Per-run outputs:** each notebook run writes `runs/<timestamp>/` (git-ignored): figures, `lr_cv_results.csv`,
+  `rf_cv_results.csv`, `test_results.csv` and `settings.json` (settings, best parameters, CV AUC, forest search
+  time). Purpose: compare runs without relying on the notebook's saved outputs. An earlier unlabelled
+  `confusion_matrices.png` is in `runs/earlier_run_unlabelled/`.
+- **Evidence for D-017 ("runs poorly"):** your full random forest search (20 draws, 5 folds) took about 13 minutes.
+  A single forest fit took about 4 seconds in my smoke test. Concern: a marker re-running the notebook.
+  Still open: HistGradientBoostingClassifier instead (not in the module, would need explaining), or keep the forest
+  and make the notebook cheap to verify (for example a switch that reuses the recorded best settings).
+
 ---
 
 ## Evidence log (numbers I've actually computed)

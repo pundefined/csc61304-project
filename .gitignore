@@ -3,3 +3,4 @@ data_raw/opl.zip
 data_raw/extracted/**/*.csv
 data_work/working_sample.csv
 _archive/*.csv
+runs/
