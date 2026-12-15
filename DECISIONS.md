@@ -4,7 +4,7 @@ Append new entries at the bottom; don't rewrite old ones. If a decision changes,
 that supersedes the old one. Status: **Confirmed** (you agreed), **Provisional** (proposed, defaults
 in place, needs your OK), **Planned** (not implemented yet).
 
-Last updated: 2026-12-01
+Last updated: 2026-12-15
 
 ---
 
@@ -106,6 +106,50 @@ Last updated: 2026-12-01
 
 ---
 
+## Session 2 updates (2026-12-15)
+
+## D-014 Confirms D-003, D-004, D-005, D-008 (Confirmed)
+- You confirmed the target (third deadlift made/failed, D-003), the full-power + three-attempts filter (D-004),
+  the 2015 cut-off (D-005) and keeping leakage columns until the notebook (D-008). Status of all four is now
+  **Confirmed**; their text above is unchanged.
+
+## D-015 Supersedes D-006: use all rows in the window, no subsampling (Confirmed)
+- **Decision:** the working sample is every row from 2015 onwards that passes the D-004 filter: 1,078,914 rows x 35
+  columns, fail share 39.01%. `SAMPLE_SIZE` and the sampling step were removed from
+  `scripts/01_build_working_sample.py`.
+- **Consequence:** the open lecturer question about subsampling (Open question 1) no longer applies.
+  The 234 MB CSV is git-ignored. The old 150k sample is kept in `_archive/working_sample_150k_seed42.csv`.
+  Models will be slower to tune than on 150k. That is a practical cost, not measured yet.
+
+## D-016 Confirms D-010 and D-011 (Confirmed, 2026-12-15)
+- Split strategy (time split, lifter-disjoint, grouped CV by `lifter_id`) and evaluation (ROC-AUC, precision,
+  recall, F1, confusion matrix, calibration, against the majority baseline) are now **Confirmed**. Original text unchanged.
+- `lifter_id` is used only for grouping, never as a feature.
+
+## D-017 Model 2: random forest, with HistGradientBoosting as fallback (Provisional, 2026-12-15)
+- **Updates D-012 (Model 2):** try `RandomForestClassifier` first. If it runs poorly, switch to
+  `HistGradientBoostingClassifier`. Model 1 stays logistic regression. Two models in total.
+- **Why:** you want to try random forest first. Both give the interpretability / cost / flexibility contrast with
+  logistic regression.
+- **Open:** "runs poorly" is not yet defined (training time? memory? score?). Fix a threshold before running so the
+  switch is a reasoned, documented decision and not a post-hoc choice.
+- **Note:** in scikit-learn 1.9.1, `RandomForestClassifier` accepts NaN directly, so imputation is not forced for it.
+  Not yet tested on this data.
+
+## D-018 Age: drop rows with missing Age, in the notebook (Provisional, 2026-12-15)
+- **Decision:** drop rows where `Age` is blank, as part of B3 in the notebook (not in the build script, see D-007).
+  Reason: age is a relevant predictor of strength.
+- **Evidence (working sample, 1,078,914 rows):** Age is blank on 9.0% of rows (about 97k), not the 36% in the raw
+  file. Rate by year: 16.6% in 2015, 5.6% to 9.1% since 2018. The 2025 to 2026 test window is 8.5% blank.
+  Fail rate is 37.1% where Age is blank vs 39.2% where present, so the missing rows are a bit different but not
+  hugely. 11.7% of lifters have no Age on any row.
+- **Caveats:** dropping removes more of the early years, and any difference between those rows and the rest is
+  not measured. 44% of the Age values that are present are non-integer (e.g. 24.5), which looks like an estimate
+  from age class (I did not verify this). Report the before/after row counts and fail rates in the notebook.
+- **Not chosen:** imputing, which would add guessed values for a key predictor.
+
+---
+
 ## Evidence log (numbers I've actually computed)
 | Fact | Value | Source script |
 |---|---|---|
@@ -119,11 +163,12 @@ Last updated: 2026-12-01
 | Fail rate Raw vs Single-ply | 37.9% vs 50.9% | `scripts/profile_d3.py` |
 | Rows after filter (SBD, 3 attempts, 2015+) | 1,078,914 | `scripts/01_build_working_sample.py` |
 | Distinct lifters in filtered data | 381,002 | `scripts/01_build_working_sample.py` |
-| Working sample | 150,000 x 35, fail share 39.08% | `scripts/01_build_working_sample.py` |
+| Working sample (superseded, archived) | 150,000 x 35, fail share 39.08% | `scripts/01_build_working_sample.py` |
 
 All of these are single-pass descriptive figures, not model results.
 
 ## Open questions
 1. Lecturer: is subsampling a large public dataset acceptable? (D-006)
 2. Confirm the target (D-003), the 2015 cut-off (D-005) and the sample size (D-006).
-3. Does the module have a minimum or expected number of models or evaluation methods beyond the brief?
+3. ~~Does the module have a minimum or expected number of models or evaluation methods beyond the brief?~~ Closed 2026-12-15: two models.
+4. Update (2026-12-15): items 1 and 2 are resolved by D-014 and D-015.

@@ -1,5 +1,5 @@
 # Step 1: build the working sample from the raw OpenPowerlifting CSV.
-# Filtering and sampling ONLY. No cleaning here, so that the data quality
+# Filtering ONLY (no subsampling). No cleaning here, so that the data quality
 # assessment (B2) and preparation (B3) in the notebook are done on visibly messy data.
 # Decisions behind each setting are logged in DECISIONS.md.
 #
@@ -10,10 +10,9 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 
-# Settings (DECISIONS.md D-004 to D-008) - provisional until confirmed
+# Settings (DECISIONS.md D-003 to D-008, confirmed 2026-12-15)
 START_YEAR = 2015
-SAMPLE_SIZE = 150_000
-RANDOM_STATE = 42
+RANDOM_STATE = 42   # only used for the lifter_id shuffle now, there is no row sampling
 CHUNK_SIZE = 500_000
 
 project_dir = Path(__file__).resolve().parent.parent
@@ -59,8 +58,7 @@ df["lifter_id"] = rng.permutation(len(uniques))[codes]
 df = df.drop(columns=["Name"])
 print("Distinct lifters in filtered data:", df["lifter_id"].nunique())
 
-# 3. Random row sample
-df = df.sample(n=min(SAMPLE_SIZE, len(df)), random_state=RANDOM_STATE)
+# 3. No subsampling (D-006 revised): keep every row in the window, just sort by date
 df = df.sort_values("Date").reset_index(drop=True)
 
 # 4. Save

@@ -17,6 +17,12 @@ It is left blank by the assistant. "Still to verify" lists suggested checks and 
 | 5   | Write the working-sample build script following the style of the practical files | `scripts/01_build_working_sample.py`, `data_work/working_sample.csv` |                                            | Read the script line by line so you can explain it, and re-run it                                                        |
 | 6   | Create and maintain decision and AI usage logs                                   | `DECISIONS.md`, `AI_USAGE_LOG.md`                                    |                                            | Check the decisions reflect what you actually chose                                                                      |
 
+## Session 2 - 2026-12-15
+
+| #   | Purpose                                                              | What it produced                                                                  | Verification performed | Still to verify (by you)                                                        |
+| --- | -------------------------------------------------------------------- | --------------------------------------------------------------------------------- | ---------------------- | ------------------------------------------------------------------------------- |
+| 7   | Record confirmed decisions and remove subsampling from the build script | D-014 and D-015 in `DECISIONS.md`, edited `scripts/01_build_working_sample.py`, rebuilt `data_work/working_sample.csv` (1,078,914 rows), old sample in `_archive/` |                        | Re-run the script, check the row count and the 39.01% fail share yourself       |
+
 ## Draft wording for Appendix B (edit to match what you actually do)
 > **AI tool used:** Claude Code (claude-sonnet-5-5).
 > **Purpose:** dataset discovery, exploratory profiling scripts, code scaffolding in the style of the module
