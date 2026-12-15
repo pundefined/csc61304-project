@@ -217,6 +217,20 @@ Last updated: 2026-12-15
 - **Feature set now:** 26 predictors (21 numeric, 5 categorical: Sex, Equipment, Country, Tested, Month). The
   notebook's feature list is updated.
 
+## D-023 Positive class = made; clear duplicates; keep Multi-ply (Provisional, 2026-12-15)
+- **Positive class:** the target is now `made_d3` (1 = made the third deadlift, 0 = failed). Replaces `failed_d3`
+  in the notebook. Matches the D-003 question wording. Majority class is now the positive class (59.8% made).
+- **What changes:** precision, recall and F1 now describe predicting a make. Precision means "when the model says
+  go ahead, how often is it right", which fits the safety angle in D-003 (a wrong "will make it" is the costly
+  error). ROC-AUC and accuracy do not change when the labels flip, and calibration is mirrored.
+- **Watch:** the "always predict made" baseline now has recall 1.0, precision about 0.60 and F1 about 0.75, so F1
+  flatters the baseline. Compare models against these baseline numbers, not against zero.
+- **Duplicates:** `drop_duplicates()` in the notebook's B3 step, before the split. In this sample: 56 exact
+  duplicate rows (110,977 to 110,921), leaving 101,388 rows after the other cuts (D-018, D-019). Replaces the
+  101,443 figure in D-020 and D-022.
+- **Multi-ply:** kept (412 rows before the duplicate drop). It is thin, so its logistic coefficient will be noisy,
+  and about 80 rows land in each grouped CV fold.
+
 ---
 
 ## Evidence log (numbers I've actually computed)
