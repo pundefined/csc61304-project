@@ -36,6 +36,14 @@ generic answers get limited marks).
   statement supported by your findings.
 - **Conclusion (5):** process, challenges, limitations, future improvements.
 
+## Reproducibility note (flag explicitly, probably under D1 or the notebook description)
+- The notebook has a `RERUN_SEARCH` switch. `False` fits each model once with the recorded best settings (seconds).
+  `True` runs the full searches (the forest search took about 13 minutes on your machine).
+- Say that the full search was run once to choose the recorded settings, and where the CV evidence is (report
+  tables, saved notebook outputs, or both).
+- Mention the fixed seed (42) and pinned library versions (`requirements.txt`), and that `data_work/working_sample.csv`
+  is built by `scripts/01_build_working_sample.py` from the raw file (source link in Part B).
+
 ## Appendices
 - **A: evidence of implementation:** screenshots of preprocessing, model training, evaluation results, confusion
   matrix.

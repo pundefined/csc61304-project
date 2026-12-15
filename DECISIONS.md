@@ -244,6 +244,18 @@ Last updated: 2026-12-15
   Still open: HistGradientBoostingClassifier instead (not in the module, would need explaining), or keep the forest
   and make the notebook cheap to verify (for example a switch that reuses the recorded best settings).
 
+## D-025 RERUN_SEARCH switch, recorded best settings in the notebook (Provisional, 2026-12-15)
+- **Decision:** keep the random forest (no HistGradientBoosting for now) and add `RERUN_SEARCH` to the notebook.
+  `True` runs the full searches, `False` fits each model once with `LR_BEST` and `RF_BEST`, hard-coded in the
+  settings cell, so they travel with the `.ipynb`.
+- **Status of the values:** `LR_BEST` and `RF_BEST` are **placeholders**. After a full run, copy the best settings
+  from `runs/<timestamp>/settings.json`, then set `RERUN_SEARCH = False`. The switch is currently `True`.
+- **What `False` does not reproduce:** the CV tables. That evidence comes from your own full run (files in
+  `runs/`, saved notebook outputs, or the report). Flag this in the report (see `REPORT_PROMPTS.md`).
+- **Tested:** both modes ran end to end with a reduced search (the `False` mode in about 40 seconds).
+- **Open:** whether to include `data_work/working_sample.csv` in git and the submission. It is now 24 MB, small enough.
+  Currently git-ignored.
+
 ---
 
 ## Evidence log (numbers I've actually computed)
