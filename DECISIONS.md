@@ -256,6 +256,28 @@ Last updated: 2026-12-15
 - **Open:** whether to include `data_work/working_sample.csv` in git and the submission. It is now 24 MB, small enough.
   Currently git-ignored.
 
+## D-026 Forest grid without unlimited depth; logistic regression always searches (Provisional, 2026-12-15)
+- **Changed:** `max_depth` options are now 6, 10, 15, 20 (`None` removed). `LR_BEST` and the `RERUN_SEARCH` branch for
+  logistic regression are gone: its small grid always runs (about 15 seconds extra in a reduced test). `RERUN_SEARCH`
+  and `RF_BEST` now apply to the forest only. Updates D-021 and D-025.
+- **Evidence from the full run `runs/20261215_202245` (grid with `None`, 20 draws, 5 folds, forest search 772 s):**
+  - Best forest: `max_depth=None`, `min_samples_leaf=20`, `max_features=sqrt`, CV AUC 0.6782, train AUC 0.80.
+    `None` appeared in only one of the 20 draws. The next best (depth 15, leaf 50, 0.3) scored 0.6773, within one
+    CV standard deviation (about 0.002), so they are tied.
+  - Leaf size mattered more than depth: all `min_samples_leaf=1` forests had train AUC of about 0.99 to 1.00 and
+    CV AUC 0.665 to 0.673 (memorising), while leaf 20 to 50 gave train AUC 0.75 to 0.83.
+  - Spread across all 20 draws: CV AUC 0.6645 to 0.6782.
+  - Logistic regression `C` made almost no difference (CV AUC 0.6809 to 0.6815 across C = 0.01 to 10), best C = 0.1.
+- **Test set, one evaluation each (`test_results.csv`):** logistic regression accuracy 0.658, precision 0.670, recall
+  0.844, F1 0.747, ROC-AUC 0.686. Random forest accuracy 0.656, precision 0.667, recall 0.847, F1 0.746, ROC-AUC 0.684.
+  Majority baseline accuracy 0.5985. The two models are effectively level, and the baseline F1 is about 0.75 (D-023),
+  so F1 gives little separation here.
+- **Consequence:** the CV table for the report should come from a run with the final grid. The recorded run used the
+  old grid, so a rerun is needed (or accept it as a documented earlier run). `RF_BEST` is still a placeholder.
+- **Data note (minor):** 17 `Best3SquatKg` and 42 `Best3BenchKg` rows are negative (all attempts failed; the value is
+  the lowest failed attempt). Most all-fail rows are NaN instead. This is 0.02% to 0.04% of rows, so it has little
+  effect, but it explains the negative minimums in the descriptive statistics. No action taken yet.
+
 ---
 
 ## Evidence log (numbers I've actually computed)
