@@ -22,6 +22,7 @@ It is left blank by the assistant. "Still to verify" lists suggested checks and 
 | #   | Purpose                                                              | What it produced                                                                  | Verification performed | Still to verify (by you)                                                        |
 | --- | -------------------------------------------------------------------- | --------------------------------------------------------------------------------- | ---------------------- | ------------------------------------------------------------------------------- |
 | 7   | Record confirmed decisions and remove subsampling from the build script | D-014 and D-015 in `DECISIONS.md`, edited `scripts/01_build_working_sample.py`, rebuilt `data_work/working_sample.csv` (1,078,914 rows), old sample in `_archive/` |                        | Re-run the script, check the row count and the 39.01% fail share yourself       |
+| 8   | Create `requirements.txt` and a skeleton notebook following the report structure | `requirements.txt`, `CSC61304_analysis.ipynb` (structure, settings, mechanical code, `TODO` markers for analysis and interpretation). Code smoke-tested by the assistant with a reduced search |                        | Read every cell so you can explain it, run it in full yourself, and check the `TODO` items. Skeleton numbers from the smoke test are not results |
 
 ## Draft wording for Appendix B (edit to match what you actually do)
 > **AI tool used:** Claude Code (claude-sonnet-5-5).

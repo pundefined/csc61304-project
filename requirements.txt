@@ -1,0 +1,8 @@
+# Versions from the ml-code venv used for this project (Python 3.x, see DECISIONS.md D-013)
+pandas==3.0.6
+numpy==2.5.4
+scikit-learn==1.9.1
+matplotlib==3.11.2
+ipykernel==7.4.0
+# To open the notebook you also need a Jupyter front end, e.g. `pip install notebook` or JupyterLab.
+# Not pinned here because it was not in the venv.
