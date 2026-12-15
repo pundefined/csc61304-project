@@ -10,8 +10,8 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 
-# Settings (DECISIONS.md D-003 to D-008, confirmed 2026-12-15)
-START_YEAR = 2015
+# Settings (DECISIONS.md D-003 to D-008, D-020)
+START_YEAR = 2026   # D-020: single-year window (2026 to 22 Nov), supersedes 2015
 RANDOM_STATE = 42   # only used for the lifter_id shuffle now, there is no row sampling
 CHUNK_SIZE = 500_000
 

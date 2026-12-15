@@ -163,6 +163,27 @@ Last updated: 2026-12-15
   feature selection reasoning (B3).
 - **Assumption to check:** I read "meet" as `MeetName` and `MeetCountry`. Say if you meant only one of them.
 
+## D-020 Window: 2026 only; random lifter-disjoint 80/20 split (Provisional, 2026-12-15)
+- **Supersedes:** D-005 (2015 cut-off), D-015 (all rows in window) and the time split in D-010. The
+  "lifters disjoint" and "grouped CV by `lifter_id`" parts of D-010 stay.
+- **Window:** `START_YEAR = 2026` (data runs 2026-01-02 to 2026-11-22). Reason: you want about 100k rows and
+  the work does not need to be as robust as the earlier plan.
+- **Split:** random 80/20 of lifters (all rows of a lifter on one side), e.g. `StratifiedGroupKFold` or
+  `GroupShuffleSplit` with `lifter_id` as the group. Stratify on the target so the fail share matches.
+  Tuning uses grouped CV by `lifter_id` within the training part. No row slice is needed for tuning at this size.
+- **Rows:** 110,977 in the rebuilt sample. After the agreed notebook cuts: 101,646 after dropping blank Age, then
+  101,443 after dropping `Straps`/`Unlimited` (203 rows, 2026 only). 70,579 lifters, fail share 40.19%.
+  About 81k train / 20k test rows expected. The earlier D-019 row counts (1,121 / 1,141) were for the 2015+ window.
+- **Lifters:** 1.44 rows per lifter, but 22,890 lifters have more than one row and make up 53% of rows (max 18),
+  so the group split still matters.
+- **Gives up:** the "future data" framing and drift evidence for Scenario 2. 2026 is a partial year (to 22 Nov), so
+  the data is not seasonally complete (fewer rows in Jan, Jul, Aug). This was not checked for effects.
+- **Equipment now:** Raw 89,824, Wraps 7,365, Single-ply 3,842, Multi-ply 412. Multi-ply is thin and may be too
+  small to be worth a category, to decide in the notebook.
+- **Files:** `data_work/working_sample.csv` rebuilt (git-ignored). The previous 2015+ sample moved to
+  `_archive/working_sample_2015plus_981k_precuts_1078914rows.csv` (note: that name says 981k but it holds the
+  pre-cut 1,078,914 rows).
+
 ---
 
 ## Evidence log (numbers I've actually computed)
@@ -178,7 +199,8 @@ Last updated: 2026-12-15
 | Fail rate Raw vs Single-ply | 37.9% vs 50.9% | `scripts/profile_d3.py` |
 | Rows after filter (SBD, 3 attempts, 2015+) | 1,078,914 | `scripts/01_build_working_sample.py` |
 | Distinct lifters in filtered data | 381,002 | `scripts/01_build_working_sample.py` |
-| Working sample (superseded, archived) | 150,000 x 35, fail share 39.08% | `scripts/01_build_working_sample.py` |
+| Working sample (superseded, archived) | 150,000 x 35, fail share 39.08% |
+| Working sample (current, D-020) | 110,977 x 35, fail share 39.92% (40.19% after notebook cuts) | `scripts/01_build_working_sample.py` | `scripts/01_build_working_sample.py` |
 
 All of these are single-pass descriptive figures, not model results.
 
