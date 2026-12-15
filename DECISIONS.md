@@ -148,6 +148,21 @@ Last updated: 2026-12-15
   from age class (I did not verify this). Report the before/after row counts and fail rates in the notebook.
 - **Not chosen:** imputing, which would add guessed values for a key predictor.
 
+## D-019 Categorical features (Provisional, 2026-12-15)
+- **Keep:** `Country`, top 20 levels plus "Other" (covers 85% of rows). Compute the top 20 from the training
+  set only. Blank Country (1.7%) goes into "Other" or its own level, decide in the notebook.
+- **Drop:** `Federation` and `ParentFederation` (you are sceptical they add real signal, and they largely
+  proxy country and rules). `MeetCountry` (nearly the same as `Country`), `Division` (3,276 messy levels) and
+  `MeetName`.
+- **`Tested`:** blank means "not tested" (D-001), filled with "No" in the notebook, not in the build script (D-007).
+- **Equipment:** keep the column, drop rows where `Equipment` is `Straps` (1 row) or `Unlimited` (1,140 rows),
+  in the notebook. Reason given: `Unlimited` looks like a messy category in itself. Fail rate by equipment was
+  37.9% Raw vs 50.9% Single-ply across all years (`profile_d3.py`), so the column carries signal.
+  `Multi-ply` (7,447 rows) is kept as it was not mentioned. Say if you want it dropped too.
+- **Why drop columns in the notebook, not the script:** same reason as D-008, the notebook should show the
+  feature selection reasoning (B3).
+- **Assumption to check:** I read "meet" as `MeetName` and `MeetCountry`. Say if you meant only one of them.
+
 ---
 
 ## Evidence log (numbers I've actually computed)
