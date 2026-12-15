@@ -278,6 +278,14 @@ Last updated: 2026-12-15
   the lowest failed attempt). Most all-fail rows are NaN instead. This is 0.02% to 0.04% of rows, so it has little
   effect, but it explains the negative minimums in the descriptive statistics. No action taken yet.
 
+## D-027 Drop Month (Provisional, 2026-12-15)
+- **Decision:** `Month` is removed, so `Date` is dropped entirely. Supersedes the "keep Month" part of D-022.
+  25 predictors now (21 numeric, 4 categorical: Sex, Equipment, Country, Tested).
+- **Why:** you chose to scrap it. For reference, D-022 noted a weak month pattern (fail rate 36.6% in Jan to 42.5% in
+  Sep) and a larger meet-to-meet spread, and that one partial year cannot separate a seasonal effect from a one-off.
+- **Note:** the saved outputs in the notebook and `runs/20261215_202245` were produced with Month. A rerun is planned
+  (see D-026), so the report's numbers should come from that run.
+
 ---
 
 ## Evidence log (numbers I've actually computed)
