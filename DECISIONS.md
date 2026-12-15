@@ -304,6 +304,18 @@ Last updated: 2026-12-15
 - **Not applied:** capping extreme values for logistic regression (winsorising). The models already perform alike,
   so you may only mention it as an option in the report.
 
+## D-029 Housekeeping (2026-12-15)
+- **Data file:** `data_work/working_sample.csv` (24 MB) stays git-ignored. You had no strong view either way. The brief
+  asks for "all files required to reproduce the project", so the report should say how to rebuild it (download the
+  raw zip from the Part B link, run `scripts/01_build_working_sample.py`). Revisit if you would rather include it.
+- **Done:** `requirements.txt` (D-013) now exists. Open questions 1 to 3 are resolved (D-014, D-015, D-017).
+- **Still to do (yours):** run the notebook in full, then fill `RF_BEST` and set `RERUN_SEARCH = False` (D-025, D-026).
+  The earlier run results predate D-027 and D-028, so do not cite them.
+- **Entries still marked Provisional:** D-017 to D-028. They reflect your choices as I understood them, so read them
+  once and say if any are wrong.
+- **Current row count:** 110,977 in the working sample, 100,804 after the notebook cuts (duplicates, Age, equipment,
+  implausible rows). About 80.6k train and 20.2k test.
+
 ---
 
 ## Evidence log (numbers I've actually computed)
