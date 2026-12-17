@@ -410,6 +410,12 @@ Last updated: 2026-12-17
   The check script was a throwaway outside the project, so the comparison table is not reproducible from the repo
   unless it is rebuilt in the notebook.
 
+## D-033 Timing cell removed (Confirmed, 2026-12-17)
+- **Decision:** the notebook's "time one forest fit" cell is removed. Its only other job was defining `rf_pipe`, which now
+  sits at the top of the Model 2 cell. The throwaway fit it did is gone. The search time is still recorded in
+  `settings.json` (`rf_search_seconds`) when the search runs. This closes the "runs poorly" threshold left open in D-017.
+- **Tested:** both `RERUN_SEARCH` modes ran end to end with a reduced search.
+
 ---
 
 ## Evidence log (numbers I've actually computed)
