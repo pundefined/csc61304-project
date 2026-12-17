@@ -386,6 +386,30 @@ Last updated: 2026-12-17
 - **Privacy:** names are replaced by random integers (D-009). The file still has `MeetName`, `Country` and similar
   columns, as in the public OpenPowerlifting data.
 
+## D-032 Engineered feature: third-to-second deadlift ratio (Confirmed, 2026-12-17)
+- **Decision:** add `D3_D2_ratio = Deadlift3_abs / Deadlift2_abs` to the numeric features in the notebook (26 predictors:
+  22 numeric, 4 categorical). It is computed row by row from weights known before the third attempt, so no leakage.
+  It never goes below 1.000 (the bar cannot be lowered), median 1.046, maximum 3.567, no infinite values.
+- **Evidence (training part only, grouped 5-fold CV, same folds for each variant, test set not used):**
+
+  | Variant | Logistic regression AUC | Random forest AUC |
+  |---|---|---|
+  | Baseline, 25 features | 0.6816 | 0.6794 |
+  | + jump ratio | 0.6816 | 0.6842 |
+  | + pull to squat (D3 / best squat) | 0.6819 | 0.6799 |
+  | + misses so far (failed earlier attempts, 0 to 8) | 0.6816 | 0.6800 |
+  | + all three | 0.6819 | 0.6845 |
+
+  The jump ratio improved the forest by +0.0048 in all 5 folds and did nothing for logistic regression (its raw D2
+  and D3 weights already carry the information). The other two gave under +0.001 and were not adopted. All were
+  tried with the baseline-tuned settings (logistic regression `C=0.1`, forest `RF_BEST`), without retuning.
+- **Consequences:** `RF_BEST` and the saved notebook outputs predate this feature, so a rerun of the search is needed
+  before citing final numbers. With the ratio the forest led slightly in CV (0.6842 vs 0.6816), while on the test set
+  logistic regression led in the earlier run (D-030). Gaps this small can flip, so the model comparison needs care.
+- **For the report:** the pull-to-squat ratio and misses-so-far features were tried and gave no meaningful gain.
+  The check script was a throwaway outside the project, so the comparison table is not reproducible from the repo
+  unless it is rebuilt in the notebook.
+
 ---
 
 ## Evidence log (numbers I've actually computed)
