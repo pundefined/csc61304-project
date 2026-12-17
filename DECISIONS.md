@@ -4,7 +4,7 @@ Append new entries at the bottom; don't rewrite old ones. If a decision changes,
 that supersedes the old one. Status: **Confirmed** (you agreed), **Provisional** (proposed, defaults
 in place, needs your OK), **Planned** (not implemented yet).
 
-Last updated: 2026-12-15
+Last updated: 2026-12-17
 
 ---
 
@@ -20,7 +20,7 @@ Last updated: 2026-12-15
   streams), Gym Members and Fitbit (under 10k rows), Kaggle 1M "Fitness Tracker" (synthetic).
   These came from web searches and were not downloaded or verified.
 - **Checks:** you confirmed the dataset wasn't used in the module.
-- **Open:** ask the lecturer whether subsampling a large dataset is acceptable (see D-006).
+- ~~**Open:** ask the lecturer whether subsampling a large dataset is acceptable (see D-006).~~ No longer applies: no subsampling (D-015, D-020).
 
 ## D-002 Pin the snapshot (Confirmed)
 - `openpowerlifting-latest.zip` changes over time, so the report cites the snapshot date 2026-11-28 and the
@@ -44,21 +44,27 @@ Last updated: 2026-12-15
   known when the third deadlift is chosen. Other events don't have the same sequence.
 - **Evidence:** 1,250,050 such rows across all years. No `Deadlift3Kg` value was 0 (checked).
 
-## D-005 Restrict to 2015 onwards (Provisional)
-- **Why:** third-attempt failure rate by decade was 1960s 71%, 70s 75%, 80s 65%, 90s 58%, 2000s 52%, but
-  2010s 40% and 2020s 39%. Old meets look different, possibly because of rules, equipment or recording
-  differences (I did not verify the cause). 2015 gives a recent, stable window with enough rows.
-- **Result:** 1,078,914 rows from 2015 to 2026.
-- **Open:** 2010 would also be defensible. Say if you prefer it.
+## ~~D-005 Restrict to 2015 onwards~~ (was Provisional; confirmed in D-014)
 
-## D-006 Random sample of 150,000 rows, seed 42 (Provisional)
-- **Why:** the full file is 834 MB. 150k rows is about 15x the minimum, runs quickly for notebook iteration and
-  model tuning, and is large enough for stable estimates. Documented as a deliberate, justified decision.
-- **Result:** 150,000 rows x 35 columns. Fail share in the sample 39.08%, close to the population.
-- **Open:** lecturer confirmation that subsampling is fine. The size is easy to change in the script.
+> **Superseded by D-020** (2026 only).
+
+- ~~**Why:** third-attempt failure rate by decade was 1960s 71%, 70s 75%, 80s 65%, 90s 58%, 2000s 52%, but~~
+  ~~2010s 40% and 2020s 39%. Old meets look different, possibly because of rules, equipment or recording~~
+  ~~differences (I did not verify the cause). 2015 gives a recent, stable window with enough rows.~~
+- ~~**Result:** 1,078,914 rows from 2015 to 2026.~~
+- ~~**Open:** 2010 would also be defensible. Say if you prefer it.~~
+
+## ~~D-006 Random sample of 150,000 rows, seed 42~~ (was Provisional)
+
+> **Superseded by D-015**, then D-020 (no subsampling).
+
+- ~~**Why:** the full file is 834 MB. 150k rows is about 15x the minimum, runs quickly for notebook iteration and~~
+  ~~model tuning, and is large enough for stable estimates. Documented as a deliberate, justified decision.~~
+- ~~**Result:** 150,000 rows x 35 columns. Fail share in the sample 39.08%, close to the population.~~
+- ~~**Open:** lecturer confirmation that subsampling is fine. The size is easy to change in the script.~~
 
 ## D-007 No cleaning in the build script (Confirmed approach)
-- `scripts/01_build_working_sample.py` filters and samples only. Missing values, duplicates, inconsistent
+- `scripts/01_build_working_sample.py` filters ~~and samples~~ only (sampling removed, D-015). Missing values, duplicates, inconsistent
   categories and outliers stay in `data_work/working_sample.csv`.
 - **Why:** B2 (quality assessment) and B3 (preparation) are marked on the evidence in the notebook, so the
   messiness has to be visible there.
@@ -80,9 +86,12 @@ Last updated: 2026-12-15
   allow re-identification.
 
 ## D-010 Split strategy (Planned)
-- Time split: train up to 2024, test on 2025 to 2026. Also keep lifters disjoint between train and test.
+
+> **Partly superseded by D-020:** the time split is dropped. Lifters-disjoint and grouped CV still stand.
+
+- ~~Time split: train up to 2024, test on 2025 to 2026.~~ Also keep lifters disjoint between train and test.
 - **Why:** a lifter appears about 2.9 times on average (up to 121), so a random row split can let the model
-  memorise people. The time split also gives real evidence for Scenario 2 (degradation over time).
+  memorise people. ~~The time split also gives real evidence for Scenario 2 (degradation over time).~~
 - Within training, use grouped cross-validation by `lifter_id`.
 
 ## D-011 Evaluation (Planned)
@@ -91,7 +100,10 @@ Last updated: 2026-12-15
   probabilities.
 
 ## D-012 Models (Planned)
-- Model 1: logistic regression (explainable baseline). Model 2: gradient boosting or random forest.
+
+> **Model 2 settled as random forest in D-017** (D-026 and D-030 for the tuning and final run).
+
+- Model 1: logistic regression (explainable baseline). Model 2: ~~gradient boosting or~~ random forest.
 - **Why:** they differ in interpretability, cost and flexibility, which feeds D3/D4 and Scenario 3.
 - Expect modest scores. Judges' decisions and fatigue are not recorded, which caps what any model can do.
   This is an expectation, not a measured result.
@@ -102,7 +114,7 @@ Last updated: 2026-12-15
 - Conventions copied from the practicals: imports at top, `#` section comments, `random_state=42`,
   `train_test_split` with `stratify` where it applies, `get_dummies`, `StandardScaler`, the four metrics,
   `Path(__file__)` for file paths, plots saved with `plt.savefig`.
-- Still to do: add a `requirements.txt` for the submission.
+- ~~Still to do: add a `requirements.txt` for the submission.~~ Done (D-029).
 
 ---
 
@@ -113,20 +125,26 @@ Last updated: 2026-12-15
   the 2015 cut-off (D-005) and keeping leakage columns until the notebook (D-008). Status of all four is now
   **Confirmed**; their text above is unchanged.
 
-## D-015 Supersedes D-006: use all rows in the window, no subsampling (Confirmed)
-- **Decision:** the working sample is every row from 2015 onwards that passes the D-004 filter: 1,078,914 rows x 35
-  columns, fail share 39.01%. `SAMPLE_SIZE` and the sampling step were removed from
-  `scripts/01_build_working_sample.py`.
-- **Consequence:** the open lecturer question about subsampling (Open question 1) no longer applies.
-  The 234 MB CSV is git-ignored. The old 150k sample is kept in `_archive/working_sample_150k_seed42.csv`.
-  Models will be slower to tune than on 150k. That is a practical cost, not measured yet.
+## ~~D-015 Supersedes D-006: use all rows in the window, no subsampling~~ (was Confirmed)
+
+> **Superseded by D-020** (window is 2026 only). The no-subsampling part still stands.
+
+- ~~**Decision:** the working sample is every row from 2015 onwards that passes the D-004 filter: 1,078,914 rows x 35~~
+  ~~columns, fail share 39.01%. `SAMPLE_SIZE` and the sampling step were removed from~~
+  ~~`scripts/01_build_working_sample.py`.~~
+- ~~**Consequence:** the open lecturer question about subsampling (Open question 1) no longer applies.~~
+  ~~The 234 MB CSV is git-ignored. The old 150k sample is kept in `_archive/working_sample_150k_seed42.csv`.~~
+  ~~Models will be slower to tune than on 150k. That is a practical cost, not measured yet.~~
 
 ## D-016 Confirms D-010 and D-011 (Confirmed, 2026-12-15)
+
+> **Partly superseded by D-020:** the time split part of D-010 is dropped.
+
 - Split strategy (time split, lifter-disjoint, grouped CV by `lifter_id`) and evaluation (ROC-AUC, precision,
   recall, F1, confusion matrix, calibration, against the majority baseline) are now **Confirmed**. Original text unchanged.
 - `lifter_id` is used only for grouping, never as a feature.
 
-## D-017 Model 2: random forest, with HistGradientBoosting as fallback (Provisional, 2026-12-15)
+## D-017 Model 2: random forest, with HistGradientBoosting as fallback (Confirmed, 2026-12-15)
 - **Updates D-012 (Model 2):** try `RandomForestClassifier` first. If it runs poorly, switch to
   `HistGradientBoostingClassifier`. Model 1 stays logistic regression. Two models in total.
 - **Why:** you want to try random forest first. Both give the interpretability / cost / flexibility contrast with
@@ -136,7 +154,7 @@ Last updated: 2026-12-15
 - **Note:** in scikit-learn 1.9.1, `RandomForestClassifier` accepts NaN directly, so imputation is not forced for it.
   Not yet tested on this data.
 
-## D-018 Age: drop rows with missing Age, in the notebook (Provisional, 2026-12-15)
+## D-018 Age: drop rows with missing Age, in the notebook (Confirmed, 2026-12-15)
 - **Decision:** drop rows where `Age` is blank, as part of B3 in the notebook (not in the build script, see D-007).
   Reason: age is a relevant predictor of strength.
 - **Evidence (working sample, 1,078,914 rows):** Age is blank on 9.0% of rows (about 97k), not the 36% in the raw
@@ -148,7 +166,7 @@ Last updated: 2026-12-15
   from age class (I did not verify this). Report the before/after row counts and fail rates in the notebook.
 - **Not chosen:** imputing, which would add guessed values for a key predictor.
 
-## D-019 Categorical features (Provisional, 2026-12-15)
+## D-019 Categorical features (Confirmed, 2026-12-15)
 - **Keep:** `Country`, top 20 levels plus "Other" (covers 85% of rows). Compute the top 20 from the training
   set only. Blank Country (1.7%) goes into "Other" or its own level, decide in the notebook.
 - **Drop:** `Federation` and `ParentFederation` (you are sceptical they add real signal, and they largely
@@ -163,7 +181,10 @@ Last updated: 2026-12-15
   feature selection reasoning (B3).
 - **Assumption to check:** I read "meet" as `MeetName` and `MeetCountry`. Say if you meant only one of them.
 
-## D-020 Window: 2026 only; random lifter-disjoint 80/20 split (Provisional, 2026-12-15)
+## D-020 Window: 2026 only; random lifter-disjoint 80/20 split (Confirmed, 2026-12-15)
+
+> **Partly superseded:** row counts by D-028 (100,804 after all cuts). Multi-ply and Month points by D-024 and D-027.
+
 - **Supersedes:** D-005 (2015 cut-off), D-015 (all rows in window) and the time split in D-010. The
   "lifters disjoint" and "grouped CV by `lifter_id`" parts of D-010 stay.
 - **Window:** `START_YEAR = 2026` (data runs 2026-01-02 to 2026-11-22). Reason: you want about 100k rows and
@@ -171,23 +192,26 @@ Last updated: 2026-12-15
 - **Split:** random 80/20 of lifters (all rows of a lifter on one side), e.g. `StratifiedGroupKFold` or
   `GroupShuffleSplit` with `lifter_id` as the group. Stratify on the target so the fail share matches.
   Tuning uses grouped CV by `lifter_id` within the training part. No row slice is needed for tuning at this size.
-- **Rows:** 110,977 in the rebuilt sample. After the agreed notebook cuts: 101,646 after dropping blank Age, then
+- **Rows:** 110,977 in the rebuilt sample. ~~After the agreed notebook cuts: 101,646 after dropping blank Age, then
   101,443 after dropping `Straps`/`Unlimited` (203 rows, 2026 only). 70,579 lifters, fail share 40.19%.
-  About 81k train / 20k test rows expected. The earlier D-019 row counts (1,121 / 1,141) were for the 2015+ window.
+  About 81k train / 20k test rows expected. The earlier D-019 row counts (1,121 / 1,141) were for the 2015+ window.~~
 - **Lifters:** 1.44 rows per lifter, but 22,890 lifters have more than one row and make up 53% of rows (max 18),
   so the group split still matters.
 - **Gives up:** the "future data" framing and drift evidence for Scenario 2. 2026 is a partial year (to 22 Nov), so
   the data is not seasonally complete (fewer rows in Jan, Jul, Aug). This was not checked for effects.
-- **Equipment now:** Raw 89,824, Wraps 7,365, Single-ply 3,842, Multi-ply 412. Multi-ply is thin and may be too
-  small to be worth a category, to decide in the notebook.
+- ~~**Equipment now:** Raw 89,824, Wraps 7,365, Single-ply 3,842, Multi-ply 412. Multi-ply is thin and may be too
+  small to be worth a category, to decide in the notebook.~~ Multi-ply dropped (D-024).
 - **Files:** `data_work/working_sample.csv` rebuilt (git-ignored). The previous 2015+ sample moved to
   `_archive/working_sample_2015plus_981k_precuts_1078914rows.csv` (note: that name says 981k but it holds the
   pre-cut 1,078,914 rows).
 
-## D-021 Tuning plan (Provisional, 2026-12-15)
+## D-021 Tuning plan (Confirmed, 2026-12-15)
+
+> **Partly superseded by D-026:** `None` removed from the depth options. Logistic regression always searches.
+
 - **Data:** tune on the full training part (about 81k rows, D-020), no row slice.
 - **Logistic regression:** small `GridSearchCV` over `C` (about 0.01, 0.1, 1, 10), scaled features.
-- **Random forest:** `RandomizedSearchCV`, 20 draws over `max_depth` (about 6, 10, 15, 20, none),
+- **Random forest:** `RandomizedSearchCV`, 20 draws over `max_depth` (about 6, 10, 15, 20, ~~none~~),
   `min_samples_leaf` (about 1, 5, 20, 50) and `max_features` (`sqrt`, 0.3, 0.5). `n_estimators` fixed at about 200,
   `random_state=42`, `n_jobs=-1`. No `class_weight` (40% fail is mild imbalance).
 - **CV:** 5-fold `StratifiedGroupKFold`, group = `lifter_id`. Preprocessing (scaler, Country top 20 + Other)
@@ -203,21 +227,27 @@ Last updated: 2026-12-15
   decided. It remains the tuning metric. The metrics from the practicals (accuracy, precision, recall, F1, see
   D-013) are still reported alongside it, and either could replace it for selection if you prefer.
 
-## D-022 Remaining columns: drop AgeClass, WeightClassKg, Sanctioned; keep Date as Month (Provisional, 2026-12-15)
+## D-022 Remaining columns: drop AgeClass, WeightClassKg, Sanctioned; keep Date as Month (Confirmed, 2026-12-15)
+
+> **Partly superseded by D-027:** Month is dropped, so Date is dropped entirely. Dropping the three columns stands.
+
 - **Dropped:** `AgeClass` (coarser copy of `Age`, in range on every row, correlation 0.99 with its midpoint),
   `WeightClassKg` (bodyweight rounded into federation-specific class caps, 74 levels, bodyweight fits its class on
   every row) and `Sanctioned` (868 "No" rows out of 101,443, too rare to learn from).
-- **Date:** replaced by `Month` (1 to 11), treated as a category in the pipeline. The raw date is dropped because it
+- **Date:** ~~replaced by `Month` (1 to 11), treated as a category in the pipeline.~~ The raw date is dropped because it
   can act as a meet fingerprint (180 distinct dates, 2,357 distinct meets), which does not generalise.
 - **Evidence behind trying Month:** fail rate by month ran from 36.6% (Jan) to 42.5% (Sep). Fail rate also varies
   more across meets with at least 50 rows than chance would give (sd about 0.105 vs about 0.055 expected). That is a
   meet effect, which Month only partly captures. Descriptive figures, not model results.
 - **Caveats:** 2026 is a partial year (to 22 Nov) so December is never seen. January, July and August have fewer rows.
   One year of data cannot separate a seasonal effect from a one-off. If Month adds nothing in the models, drop it.
-- **Feature set now:** 26 predictors (21 numeric, 5 categorical: Sex, Equipment, Country, Tested, Month). The
-  notebook's feature list is updated.
+- ~~**Feature set now:** 26 predictors (21 numeric, 5 categorical: Sex, Equipment, Country, Tested, Month). The
+  notebook's feature list is updated.~~ 25 predictors after D-027.
 
-## D-023 Positive class = made; clear duplicates; keep Multi-ply (Provisional, 2026-12-15)
+## D-023 Positive class = made; clear duplicates; keep Multi-ply (Confirmed, 2026-12-15)
+
+> **Partly superseded:** keeping Multi-ply by D-024. Row counts by D-024 and D-028.
+
 - **Positive class:** the target is now `made_d3` (1 = made the third deadlift, 0 = failed). Replaces `failed_d3`
   in the notebook. Matches the D-003 question wording. Majority class is now the positive class (59.8% made).
 - **What changes:** precision, recall and F1 now describe predicting a make. Precision means "when the model says
@@ -226,37 +256,43 @@ Last updated: 2026-12-15
 - **Watch:** the "always predict made" baseline now has recall 1.0, precision about 0.60 and F1 about 0.75, so F1
   flatters the baseline. Compare models against these baseline numbers, not against zero.
 - **Duplicates:** `drop_duplicates()` in the notebook's B3 step, before the split. In this sample: 56 exact
-  duplicate rows (110,977 to 110,921), leaving 101,388 rows after the other cuts (D-018, D-019). Replaces the
-  101,443 figure in D-020 and D-022.
-- **Multi-ply:** kept (412 rows before the duplicate drop). It is thin, so its logistic coefficient will be noisy,
-  and about 80 rows land in each grouped CV fold.
+  duplicate rows (110,977 to 110,921), ~~leaving 101,388 rows after the other cuts (D-018, D-019). Replaces the
+  101,443 figure in D-020 and D-022.~~
+- ~~**Multi-ply:** kept (412 rows before the duplicate drop). It is thin, so its logistic coefficient will be noisy,
+  and about 80 rows land in each grouped CV fold.~~ Dropped in D-024.
 
-## D-024 Drop Multi-ply; per-run output folder (Provisional, 2026-12-15)
+## D-024 Drop Multi-ply; per-run output folder (Confirmed, 2026-12-15)
+
+> **Partly superseded:** row counts by D-028. The open HistGradientBoosting question is settled by D-025 (keep the forest).
+
 - **Multi-ply:** dropped with `Straps` and `Unlimited` in the notebook's B3 step. Supersedes the "keep" in D-023.
-  Equipment is now Raw, Wraps and Single-ply. Rows: 110,977 to 110,921 (duplicates) to 101,591 (Age) to 100,976
-  (equipment). About 80.8k train and 20.2k test rows. Replaces the 101,388 figure in D-023.
+  Equipment is now Raw, Wraps and Single-ply. ~~Rows: 110,977 to 110,921 (duplicates) to 101,591 (Age) to 100,976
+  (equipment). About 80.8k train and 20.2k test rows. Replaces the 101,388 figure in D-023.~~
 - **Per-run outputs:** each notebook run writes `runs/<timestamp>/` (git-ignored): figures, `lr_cv_results.csv`,
   `rf_cv_results.csv`, `test_results.csv` and `settings.json` (settings, best parameters, CV AUC, forest search
   time). Purpose: compare runs without relying on the notebook's saved outputs. An earlier unlabelled
   `confusion_matrices.png` is in `runs/earlier_run_unlabelled/`.
 - **Evidence for D-017 ("runs poorly"):** your full random forest search (20 draws, 5 folds) took about 13 minutes.
   A single forest fit took about 4 seconds in my smoke test. Concern: a marker re-running the notebook.
-  Still open: HistGradientBoostingClassifier instead (not in the module, would need explaining), or keep the forest
-  and make the notebook cheap to verify (for example a switch that reuses the recorded best settings).
+  ~~Still open: HistGradientBoostingClassifier instead (not in the module, would need explaining), or keep the forest
+  and make the notebook cheap to verify (for example a switch that reuses the recorded best settings).~~ Settled in D-025.
 
-## D-025 RERUN_SEARCH switch, recorded best settings in the notebook (Provisional, 2026-12-15)
+## D-025 RERUN_SEARCH switch, recorded best settings in the notebook (Confirmed, 2026-12-15)
+
+> **Partly superseded by D-026:** the logistic regression branch and `LR_BEST` are gone. `RF_BEST` is filled in (D-030).
+
 - **Decision:** keep the random forest (no HistGradientBoosting for now) and add `RERUN_SEARCH` to the notebook.
-  `True` runs the full searches, `False` fits each model once with `LR_BEST` and `RF_BEST`, hard-coded in the
+  `True` runs the full searches, `False` fits ~~each model~~ the forest once with ~~`LR_BEST` and~~ `RF_BEST`, hard-coded in the
   settings cell, so they travel with the `.ipynb`.
-- **Status of the values:** `LR_BEST` and `RF_BEST` are **placeholders**. After a full run, copy the best settings
-  from `runs/<timestamp>/settings.json`, then set `RERUN_SEARCH = False`. The switch is currently `True`.
+- ~~**Status of the values:** `LR_BEST` and `RF_BEST` are **placeholders**. After a full run, copy the best settings
+  from `runs/<timestamp>/settings.json`, then set `RERUN_SEARCH = False`. The switch is currently `True`.~~ Done, see D-030.
 - **What `False` does not reproduce:** the CV tables. That evidence comes from your own full run (files in
   `runs/`, saved notebook outputs, or the report). Flag this in the report (see `REPORT_PROMPTS.md`).
 - **Tested:** both modes ran end to end with a reduced search (the `False` mode in about 40 seconds).
 - **Open:** whether to include `data_work/working_sample.csv` in git and the submission. It is now 24 MB, small enough.
   Currently git-ignored.
 
-## D-026 Forest grid without unlimited depth; logistic regression always searches (Provisional, 2026-12-15)
+## D-026 Forest grid without unlimited depth; logistic regression always searches (Confirmed, 2026-12-15)
 - **Changed:** `max_depth` options are now 6, 10, 15, 20 (`None` removed). `LR_BEST` and the `RERUN_SEARCH` branch for
   logistic regression are gone: its small grid always runs (about 15 seconds extra in a reduced test). `RERUN_SEARCH`
   and `RF_BEST` now apply to the forest only. Updates D-021 and D-025.
@@ -272,21 +308,21 @@ Last updated: 2026-12-15
   0.844, F1 0.747, ROC-AUC 0.686. Random forest accuracy 0.656, precision 0.667, recall 0.847, F1 0.746, ROC-AUC 0.684.
   Majority baseline accuracy 0.5985. The two models are effectively level, and the baseline F1 is about 0.75 (D-023),
   so F1 gives little separation here.
-- **Consequence:** the CV table for the report should come from a run with the final grid. The recorded run used the
-  old grid, so a rerun is needed (or accept it as a documented earlier run). `RF_BEST` is still a placeholder.
+- ~~**Consequence:** the CV table for the report should come from a run with the final grid. The recorded run used the
+  old grid, so a rerun is needed (or accept it as a documented earlier run). `RF_BEST` is still a placeholder.~~ Done, see D-030.
 - **Data note (minor):** 17 `Best3SquatKg` and 42 `Best3BenchKg` rows are negative (all attempts failed; the value is
   the lowest failed attempt). Most all-fail rows are NaN instead. This is 0.02% to 0.04% of rows, so it has little
   effect, but it explains the negative minimums in the descriptive statistics. No action taken yet.
 
-## D-027 Drop Month (Provisional, 2026-12-15)
+## D-027 Drop Month (Confirmed, 2026-12-15)
 - **Decision:** `Month` is removed, so `Date` is dropped entirely. Supersedes the "keep Month" part of D-022.
   25 predictors now (21 numeric, 4 categorical: Sex, Equipment, Country, Tested).
 - **Why:** you chose to scrap it. For reference, D-022 noted a weak month pattern (fail rate 36.6% in Jan to 42.5% in
   Sep) and a larger meet-to-meet spread, and that one partial year cannot separate a seasonal effect from a one-off.
-- **Note:** the saved outputs in the notebook and `runs/20261215_202245` were produced with Month. A rerun is planned
-  (see D-026), so the report's numbers should come from that run.
+- ~~**Note:** the saved outputs in the notebook and `runs/20261215_202245` were produced with Month. A rerun is planned
+  (see D-026), so the report's numbers should come from that run.~~ Rerun done, see D-030.
 
-## D-028 Outliers: remove implausible rows; fences by sex; leave Best3 alone (Provisional, 2026-12-15)
+## D-028 Outliers: remove implausible rows; fences by sex; leave Best3 alone (Confirmed, 2026-12-15)
 - **Removed (notebook B3):** rows with `Age` under 10, `BodyweightKg` under 30, or any attempt weight under 20 kg.
   172 rows (0.17%): 122 by age, 35 by bodyweight, 106 by attempt weight (overlapping, 63 of the 122 young rows are
   also caught by weight or bodyweight). Their made share was 0.78 against 0.60 overall. The bench under 20 kg group
@@ -305,16 +341,39 @@ Last updated: 2026-12-15
   so you may only mention it as an option in the report.
 
 ## D-029 Housekeeping (2026-12-15)
-- **Data file:** `data_work/working_sample.csv` (24 MB) stays git-ignored. You had no strong view either way. The brief
+- **Data file:** `data_work/working_sample.csv` (24 MB) stays git-ignored (reopened in D-030). You had no strong view either way. The brief
   asks for "all files required to reproduce the project", so the report should say how to rebuild it (download the
   raw zip from the Part B link, run `scripts/01_build_working_sample.py`). Revisit if you would rather include it.
 - **Done:** `requirements.txt` (D-013) now exists. Open questions 1 to 3 are resolved (D-014, D-015, D-017).
-- **Still to do (yours):** run the notebook in full, then fill `RF_BEST` and set `RERUN_SEARCH = False` (D-025, D-026).
-  The earlier run results predate D-027 and D-028, so do not cite them.
-- **Entries still marked Provisional:** D-017 to D-028. They reflect your choices as I understood them, so read them
-  once and say if any are wrong.
+- ~~**Still to do (yours):** run the notebook in full, then fill `RF_BEST` and set `RERUN_SEARCH = False` (D-025, D-026).
+  The earlier run results predate D-027 and D-028, so do not cite them.~~ Rerun and `RF_BEST` done (D-030). `RERUN_SEARCH` is still `True` as saved.
+- ~~**Entries still marked Provisional:** D-017 to D-028. They reflect your choices as I understood them, so read them
+  once and say if any are wrong.~~ Confirmed in D-030.
 - **Current row count:** 110,977 in the working sample, 100,804 after the notebook cuts (duplicates, Age, equipment,
   implausible rows). About 80.6k train and 20.2k test.
+
+## D-030 Final run, confirmations and cleanup (Confirmed, 2026-12-17)
+- **Confirmed:** D-017 to D-028 as written (you said the rest looked good). Statuses changed from Provisional to
+  Confirmed. D-005, D-006 and D-015 are struck through as superseded. Partial supersessions are noted at the top of
+  D-010, D-012, D-016 and D-020 to D-027.
+- **Final run, `runs/20261215_215104`:** 100,804 rows, 25 predictors, 80,642 train and 20,162 test rows, depth options
+  6, 10, 15, 20, forest search 559.8 s (20 draws, 5 folds). Best forest: `max_depth=15`, `min_samples_leaf=20`,
+  `max_features=sqrt`, CV AUC 0.6794 (train AUC 0.781). These are now `RF_BEST` in the notebook. Logistic regression
+  CV AUC 0.6816 (best C = 0.1).
+- **Test set (one evaluation each):** logistic regression accuracy 0.6552, precision 0.6674, recall 0.8443, F1 0.7455,
+  ROC-AUC 0.6848. Random forest accuracy 0.6495, precision 0.6638, recall 0.8392, F1 0.7412, ROC-AUC 0.6821.
+  Majority baseline accuracy 0.5982. The logistic regression is slightly ahead on every metric here.
+  These replace the figures in D-026, which came from an older grid and dataset.
+- **Notebook cleanup:** removed the code that kept the logistic regression best parameters and CV AUC (`lr_best_params`,
+  `lr_cv_auc`, and their entries in `settings.json`; the grid search itself and its CV table remain). Removed direct
+  decision references (D-numbers, `DECISIONS.md`) and rewrote the headings and comments as plain explanations.
+  `RERUN_SEARCH` is still `True` as you saved it.
+- **Build script:** checked. Rebuilding from the raw CSV in a scratch folder gives a file with the identical SHA-256
+  (`bf346c69...`) to `data_work/working_sample.csv`: 110,977 rows x 35 columns, 2026-01-02 to 2026-11-22. This is the
+  file the notebook loads. The notebook makes the remaining cuts (duplicates, blank Age, equipment, implausible rows)
+  to reach 100,804 rows. Script comments no longer refer to the decision log. The code is unchanged.
+- **Open:** whether to put the data file in git for the marker. Options: the 24 MB CSV, or a 5 MB `.csv.gz`, which
+  `pandas.read_csv` reads directly. Committing it is hard to undo, so it waits for your call.
 
 ---
 
@@ -332,12 +391,12 @@ Last updated: 2026-12-15
 | Rows after filter (SBD, 3 attempts, 2015+) | 1,078,914 | `scripts/01_build_working_sample.py` |
 | Distinct lifters in filtered data | 381,002 | `scripts/01_build_working_sample.py` |
 | Working sample (superseded, archived) | 150,000 x 35, fail share 39.08% |
-| Working sample (current, D-020) | 110,977 x 35, fail share 39.92% (40.19% after notebook cuts) | `scripts/01_build_working_sample.py` | `scripts/01_build_working_sample.py` |
+| Working sample (current, D-020) | 110,977 x 35, fail share 39.92%. 100,804 rows after notebook cuts (D-028) | `scripts/01_build_working_sample.py` |
 
 All of these are single-pass descriptive figures, not model results.
 
 ## Open questions
-1. Lecturer: is subsampling a large public dataset acceptable? (D-006)
-2. Confirm the target (D-003), the 2015 cut-off (D-005) and the sample size (D-006).
+1. ~~Lecturer: is subsampling a large public dataset acceptable? (D-006)~~
+2. ~~Confirm the target (D-003), the 2015 cut-off (D-005) and the sample size (D-006).~~
 3. ~~Does the module have a minimum or expected number of models or evaluation methods beyond the brief?~~ Closed 2026-12-15: two models.
 4. Update (2026-12-15): items 1 and 2 are resolved by D-014 and D-015.
