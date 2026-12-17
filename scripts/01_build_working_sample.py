@@ -19,7 +19,7 @@ CHUNK_SIZE = 500_000
 project_dir = Path(__file__).resolve().parent.parent
 raw_path = next((project_dir / "data_raw" / "extracted").glob("*/openpowerlifting-*.csv"))
 out_dir = project_dir / "data_work"
-out_path = out_dir / "working_sample.csv"
+out_path = out_dir / "working_sample.csv.gz"
 
 if out_path.exists():
     raise SystemExit(f"{out_path} already exists - move or delete it first, not overwriting.")
@@ -64,7 +64,7 @@ df = df.sort_values("Date").reset_index(drop=True)
 
 # 4. Save
 out_dir.mkdir(exist_ok=True)
-df.to_csv(out_path, index=False)
+df.to_csv(out_path, index=False, compression={"method": "gzip", "compresslevel": 9, "mtime": 0})   # fixed mtime so the file is identical on every run
 print("Saved", len(df), "rows x", df.shape[1], "columns to", out_path)
 print("Date range:", df["Date"].min(), "to", df["Date"].max())
 print("Share of third deadlifts failed (sign < 0):", round((df["Deadlift3Kg"] < 0).mean(), 4))

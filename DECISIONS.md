@@ -372,8 +372,19 @@ Last updated: 2026-12-17
   (`bf346c69...`) to `data_work/working_sample.csv`: 110,977 rows x 35 columns, 2026-01-02 to 2026-11-22. This is the
   file the notebook loads. The notebook makes the remaining cuts (duplicates, blank Age, equipment, implausible rows)
   to reach 100,804 rows. Script comments no longer refer to the decision log. The code is unchanged.
-- **Open:** whether to put the data file in git for the marker. Options: the 24 MB CSV, or a 5 MB `.csv.gz`, which
-  `pandas.read_csv` reads directly. Committing it is hard to undo, so it waits for your call.
+- ~~**Open:** whether to put the data file in git for the marker. Options: the 24 MB CSV, or a 5 MB `.csv.gz`, which
+  `pandas.read_csv` reads directly. Committing it is hard to undo, so it waits for your call.~~ Settled in D-031.
+
+## D-031 Working sample is committed as a gzip file (Confirmed, 2026-12-17)
+- **Decision:** the build script now writes `data_work/working_sample.csv.gz` (4.99 MB), which is committed to git so
+  the marker can run the notebook without the 834 MB raw file. The notebook reads it with `pandas.read_csv`.
+  Supersedes the "git-ignored" parts of D-020, D-025 and D-029.
+- **Checks:** content is identical to the earlier plain CSV (110,977 rows x 35 columns, `DataFrame.equals` is true).
+  The build is repeatable byte for byte (gzip timestamp fixed): SHA-256 starts `d2a9e74cbf340...` on two builds.
+- **Files:** the old plain CSV moved to `_archive/working_sample_2026_110977rows.csv` (git-ignored). The `.gitignore`
+  still ignores a plain `data_work/working_sample.csv`.
+- **Privacy:** names are replaced by random integers (D-009). The file still has `MeetName`, `Country` and similar
+  columns, as in the public OpenPowerlifting data.
 
 ---
 

@@ -43,7 +43,7 @@ generic answers get limited marks).
   `True` runs the full searches (the forest search took about 13 minutes on your machine).
 - Say that the full search was run once to choose the recorded settings, and where the CV evidence is (report
   tables, saved notebook outputs, or both).
-- Mention the fixed seed (42) and pinned library versions (`requirements.txt`), and that `data_work/working_sample.csv`
+- Mention the fixed seed (42) and pinned library versions (`requirements.txt`), and that `data_work/working_sample.csv.gz`
   is built by `scripts/01_build_working_sample.py` from the raw file (source link in Part B).
 
 ## Appendices
