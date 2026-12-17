@@ -1,8 +1,9 @@
 # Step 1: build the working sample from the raw OpenPowerlifting CSV.
-# Filtering ONLY (no subsampling). No cleaning here, so that the data quality
-# assessment (B2) and preparation (B3) in the notebook are done on visibly messy data.
-# Decisions behind each setting are logged in DECISIONS.md.
+# Keeps full-power (SBD) rows with all three deadlift attempts recorded, from START_YEAR onwards,
+# and replaces each lifter's name with a random lifter_id. Filtering only (no subsampling). No cleaning
+# here, so that the data quality assessment (B2) and preparation (B3) in the notebook work on the messy data.
 #
+# Expects the raw CSV under data_raw/extracted/ (see DATA_SOURCE.md).
 # Run:  python scripts/01_build_working_sample.py
 
 from pathlib import Path
@@ -10,9 +11,9 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 
-# Settings (DECISIONS.md D-003 to D-008, D-020)
-START_YEAR = 2026   # D-020: single-year window (2026 to 22 Nov), supersedes 2015
-RANDOM_STATE = 42   # only used for the lifter_id shuffle now, there is no row sampling
+# Settings
+START_YEAR = 2026   # single-year window (the snapshot runs to 2026-11-22)
+RANDOM_STATE = 42   # seed for the lifter_id shuffle (there is no row sampling)
 CHUNK_SIZE = 500_000
 
 project_dir = Path(__file__).resolve().parent.parent
@@ -58,7 +59,7 @@ df["lifter_id"] = rng.permutation(len(uniques))[codes]
 df = df.drop(columns=["Name"])
 print("Distinct lifters in filtered data:", df["lifter_id"].nunique())
 
-# 3. No subsampling (D-006 revised): keep every row in the window, just sort by date
+# 3. No subsampling: keep every row in the window, just sort by date
 df = df.sort_values("Date").reset_index(drop=True)
 
 # 4. Save
