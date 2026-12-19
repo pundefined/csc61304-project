@@ -40,10 +40,10 @@ def save(name):
 # 1. Histograms
 fig, ax = plt.subplots(2, 2, figsize=(9, 6))
 for a, (c, lab) in zip(ax.ravel(), [("Age", "Age (years)"), ("BodyweightKg", "Bodyweight (kg)"),
-                                    ("Deadlift3_abs", "Third deadlift attempt (kg)"), ("D3_D2_ratio", "Third / second deadlift weight")]):
-    a.hist(df[c].dropna(), bins=50, color=MADE, edgecolor="white", linewidth=0.3)
+                                    ("Deadlift3_abs", "Third deadlift attempt (kg)"), ("D3_D2_ratio", "Third / second deadlift weight (values above 1.2 pooled in last bin)")]):
+    a.hist(df[c].dropna().clip(upper=1.2) if c == "D3_D2_ratio" else df[c].dropna(), bins=50, color=MADE, edgecolor="white", linewidth=0.3)
     a.axvline(df[c].median(), color="black", ls="--", lw=1, label=f"median {df[c].median():.1f}" if c != "D3_D2_ratio" else f"median {df[c].median():.3f}")
-    a.set_xlabel(lab); a.set_ylabel("Lifters"); a.legend(frameon=False)
+    a.set_xlabel(lab); a.set_ylabel("Rows"); a.legend(frameon=False)
 save("c2_histograms.png")
 
 # 2. Boxplots by outcome
@@ -54,6 +54,7 @@ for a, (c, lab) in zip(ax, [("D3_D2_ratio", "Third / second deadlift"), ("Deadli
                    flierprops={"markersize": 2, "alpha": 0.25}, medianprops={"color": "black"})
     for p, col in zip(bp["boxes"], [FAIL, MADE]): p.set_facecolor(col); p.set_alpha(0.8)
     a.set_title(lab, fontsize=10); a.grid(axis="x", visible=False)
+    if c == "D3_D2_ratio": a.set_ylim(0.99, 1.25); a.set_title(lab + "\n(axis cut at 1.25)", fontsize=10)
 save("c2_boxplots_by_outcome.png")
 
 # 3. Correlation heatmap (Pearson, numeric features + target)
