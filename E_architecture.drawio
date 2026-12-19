@@ -1,6 +1,6 @@
 <mxfile host="app.diagrams.net">
   <diagram name="Architecture" id="arch1">
-    <mxGraphModel dx="1600" dy="862" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1400" pageHeight="700" math="0" shadow="0">
+    <mxGraphModel dx="1272" dy="862" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1400" pageHeight="700" math="0" shadow="0">
       <root>
         <mxCell id="0" />
         <mxCell id="1" parent="0" />
@@ -149,9 +149,6 @@
         </mxCell>
         <mxCell id="t13" parent="1" style="text;html=1;align=center;verticalAlign=middle;fontStyle=1;fontFamily=Times New Roman;fontColor=#d9731a;" value="15" vertex="1">
           <mxGeometry height="20" width="22" x="1075" y="66" as="geometry" />
-        </mxCell>
-        <mxCell id="key" parent="1" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacingLeft=8;fillColor=none;strokeColor=#b3b3b3;fontFamily=Times New Roman;" value="&lt;b&gt;Flow key.&lt;/b&gt; 1 results submitted to OPL; 2 scheduled download of a release; 3 validated rows stored; 4 data read for preprocessing; 5 features passed to training; 6 model published to the registry; 7 lifter or coach enters attempt details; 8 request sent to the prediction service, 10 probability returned; 9 service loads the model; 11 prediction logged; &lt;font color=&quot;#d9731a&quot;&gt;12 coach rating or flag; 13 feedback and actual result stored; 14 monitoring reads logs and outcomes; 15 retraining triggered.&lt;/font&gt;" vertex="1">
-          <mxGeometry height="60" width="1290" y="590" as="geometry" />
         </mxCell>
       </root>
     </mxGraphModel>
