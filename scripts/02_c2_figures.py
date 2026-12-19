@@ -40,7 +40,7 @@ def save(name):
 # 1. Histograms
 fig, ax = plt.subplots(2, 2, figsize=(9, 6))
 for a, (c, lab) in zip(ax.ravel(), [("Age", "Age (years)"), ("BodyweightKg", "Bodyweight (kg)"),
-                                    ("Deadlift3_abs", "Third deadlift attempt (kg)"), ("D3_D2_ratio", "Third / second deadlift weight (values above 1.2 pooled in last bin)")]):
+                                    ("Deadlift3_abs", "Third deadlift attempt (kg)"), ("D3_D2_ratio", "Third / second deadlift (>1.2 pooled)")]):
     a.hist(df[c].dropna().clip(upper=1.2) if c == "D3_D2_ratio" else df[c].dropna(), bins=50, color=MADE, edgecolor="white", linewidth=0.3)
     a.axvline(df[c].median(), color="black", ls="--", lw=1, label=f"median {df[c].median():.1f}" if c != "D3_D2_ratio" else f"median {df[c].median():.3f}")
     a.set_xlabel(lab); a.set_ylabel("Rows"); a.legend(frameon=False)
