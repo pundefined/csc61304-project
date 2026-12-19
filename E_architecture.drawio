@@ -1,0 +1,53 @@
+<mxfile host="app.diagrams.net">
+  <diagram name="Architecture" id="arch1">
+    <mxGraphModel dx="1400" dy="800" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1400" pageHeight="700" math="0" shadow="0">
+      <root>
+        <mxCell id="0"/>
+        <mxCell id="1" parent="0"/>
+
+        <!-- Lanes -->
+        <mxCell id="lane1" value="Offline: data and model building" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#f5f5f5;strokeColor=#b3b3b3;verticalAlign=top;align=left;spacingLeft=8;fontStyle=1;fontFamily=Times New Roman;" vertex="1" parent="1"><mxGeometry x="0" y="0" width="1290" height="180" as="geometry"/></mxCell>
+        <mxCell id="lane2" value="Online: prediction (serving)" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#f5f5f5;strokeColor=#b3b3b3;verticalAlign=top;align=left;spacingLeft=8;fontStyle=1;fontFamily=Times New Roman;" vertex="1" parent="1"><mxGeometry x="0" y="220" width="1290" height="180" as="geometry"/></mxCell>
+        <mxCell id="lane3" value="Feedback and monitoring" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#fff6ec;strokeColor=#d9731a;verticalAlign=top;align=left;spacingLeft=8;fontStyle=1;fontFamily=Times New Roman;" vertex="1" parent="1"><mxGeometry x="0" y="440" width="1290" height="130" as="geometry"/></mxCell>
+
+        <!-- Offline lane: people and sources -->
+        <mxCell id="org" value="Meet organisers&lt;br&gt;(meet results)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;fontFamily=Times New Roman;" vertex="1" parent="1"><mxGeometry x="20" y="25" width="140" height="50" as="geometry"/></mxCell>
+        <mxCell id="vol" value="OPL volunteers&lt;br&gt;(check and enter data)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;fontFamily=Times New Roman;" vertex="1" parent="1"><mxGeometry x="20" y="105" width="140" height="50" as="geometry"/></mxCell>
+        <mxCell id="opl" value="Data source:&lt;br&gt;OpenPowerlifting database&lt;br&gt;(public CSV releases)" style="shape=cylinder3;whiteSpace=wrap;html=1;boundedLbl=1;backgroundOutline=1;size=10;fillColor=#dae8fc;strokeColor=#6c8ebf;fontFamily=Times New Roman;" vertex="1" parent="1"><mxGeometry x="200" y="45" width="140" height="90" as="geometry"/></mxCell>
+        <mxCell id="ingest" value="Ingestion job&lt;br&gt;(scheduled download,&lt;br&gt;schema and range checks)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;fontFamily=Times New Roman;" vertex="1" parent="1"><mxGeometry x="380" y="55" width="140" height="70" as="geometry"/></mxCell>
+        <mxCell id="store" value="Data storage&lt;br&gt;(raw data, cleaned features,&lt;br&gt;predictions, outcomes)" style="shape=cylinder3;whiteSpace=wrap;html=1;boundedLbl=1;backgroundOutline=1;size=10;fillColor=#dae8fc;strokeColor=#6c8ebf;fontFamily=Times New Roman;" vertex="1" parent="1"><mxGeometry x="560" y="40" width="130" height="95" as="geometry"/></mxCell>
+        <mxCell id="prep" value="Preprocessing pipeline&lt;br&gt;(cleaning, D3/D2 ratio,&lt;br&gt;encoding, scaling)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;fontFamily=Times New Roman;" vertex="1" parent="1"><mxGeometry x="740" y="55" width="150" height="70" as="geometry"/></mxCell>
+        <mxCell id="train" value="ML component:&lt;br&gt;training and evaluation&lt;br&gt;(logistic regression,&lt;br&gt;grouped CV)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;fontFamily=Times New Roman;" vertex="1" parent="1"><mxGeometry x="920" y="50" width="150" height="80" as="geometry"/></mxCell>
+        <mxCell id="mon" value="Monitoring and&lt;br&gt;retraining trigger&lt;br&gt;(AUC, calibration, drift)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffe6cc;strokeColor=#d79b00;fontFamily=Times New Roman;" vertex="1" parent="1"><mxGeometry x="1100" y="55" width="160" height="70" as="geometry"/></mxCell>
+
+        <!-- Online lane -->
+        <mxCell id="users" value="Users:&lt;br&gt;lifters and coaches" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;fontFamily=Times New Roman;" vertex="1" parent="1"><mxGeometry x="20" y="270" width="120" height="70" as="geometry"/></mxCell>
+        <mxCell id="ui" value="User interface&lt;br&gt;(web app: enter attempts,&lt;br&gt;see probability)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#e1d5e7;strokeColor=#9673a6;fontFamily=Times New Roman;" vertex="1" parent="1"><mxGeometry x="190" y="270" width="140" height="70" as="geometry"/></mxCell>
+        <mxCell id="svc" value="Prediction service&lt;br&gt;(REST API: preprocess,&lt;br&gt;predict, return probability)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;fontFamily=Times New Roman;" vertex="1" parent="1"><mxGeometry x="380" y="270" width="170" height="70" as="geometry"/></mxCell>
+        <mxCell id="reg" value="Model registry&lt;br&gt;(versioned model +&lt;br&gt;fitted preprocessing)" style="shape=cylinder3;whiteSpace=wrap;html=1;boundedLbl=1;backgroundOutline=1;size=10;fillColor=#dae8fc;strokeColor=#6c8ebf;fontFamily=Times New Roman;" vertex="1" parent="1"><mxGeometry x="920" y="260" width="150" height="90" as="geometry"/></mxCell>
+
+        <!-- Feedback lane -->
+        <mxCell id="fb" value="Feedback mechanism:&lt;br&gt;coach rating or flag, plus the actual&lt;br&gt;third-attempt result" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffe6cc;strokeColor=#d79b00;fontFamily=Times New Roman;" vertex="1" parent="1"><mxGeometry x="190" y="475" width="200" height="70" as="geometry"/></mxCell>
+
+        <!-- Edges, numbered for the data flow description -->
+        <mxCell id="e1a" value="1" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;fontFamily=Times New Roman;" edge="1" parent="1" source="org" target="opl"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="e1b" value="1" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;fontFamily=Times New Roman;" edge="1" parent="1" source="vol" target="opl"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="e2" value="2 download" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;fontFamily=Times New Roman;" edge="1" parent="1" source="opl" target="ingest"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="e3" value="3 valid rows" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;fontFamily=Times New Roman;" edge="1" parent="1" source="ingest" target="store"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="e4" value="4" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;fontFamily=Times New Roman;" edge="1" parent="1" source="store" target="prep"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="e5" value="5" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;fontFamily=Times New Roman;" edge="1" parent="1" source="prep" target="train"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="e6" value="6 publish model" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;fontFamily=Times New Roman;" edge="1" parent="1" source="train" target="reg"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="e7" value="7 attempt details" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;fontFamily=Times New Roman;" edge="1" parent="1" source="users" target="ui"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="e8" value="8 request / 10 probability" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;startArrow=block;endArrow=block;fontFamily=Times New Roman;" edge="1" parent="1" source="ui" target="svc"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="e9" value="9 load model" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;exitX=0;exitY=0.5;exitDx=0;exitDy=0;entryX=1;entryY=0.75;entryDx=0;entryDy=0;fontFamily=Times New Roman;" edge="1" parent="1" source="reg" target="svc"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="e11" value="11 log prediction" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;exitX=1;exitY=0.25;exitDx=0;exitDy=0;entryX=0.25;entryY=1;entryDx=0;entryDy=0;entryPerimeter=0;fontFamily=Times New Roman;" edge="1" parent="1" source="svc" target="store"><mxGeometry relative="1" as="geometry"/></mxCell>
+
+        <!-- Feedback and monitoring edges (orange, dashed) -->
+        <mxCell id="e12" value="12 rating / flag" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;dashed=1;strokeColor=#d9731a;fontFamily=Times New Roman;" edge="1" parent="1" source="ui" target="fb"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="e13" value="13 store feedback and actual result" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;dashed=1;strokeColor=#d9731a;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0.75;entryY=1;entryDx=0;entryDy=0;entryPerimeter=0;fontFamily=Times New Roman;" edge="1" parent="1" source="fb" target="store"><mxGeometry relative="1" as="geometry"><Array as="points"><mxPoint x="658" y="510"/></Array></mxGeometry></mxCell>
+        <mxCell id="e14" value="14 read logs and outcomes" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;dashed=1;strokeColor=#d9731a;exitX=0.5;exitY=1;exitDx=0;exitDy=0;exitPerimeter=0;entryX=0.5;entryY=1;entryDx=0;entryDy=0;fontFamily=Times New Roman;" edge="1" parent="1" source="store" target="mon"><mxGeometry relative="1" as="geometry"><Array as="points"><mxPoint x="625" y="160"/><mxPoint x="1180" y="160"/></Array></mxGeometry></mxCell>
+        <mxCell id="e15" value="15 retrain" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;dashed=1;strokeColor=#d9731a;fontFamily=Times New Roman;" edge="1" parent="1" source="mon" target="train"><mxGeometry relative="1" as="geometry"/></mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>
